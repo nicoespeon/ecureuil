@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@ecureuil/wire": "workspace:*",
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   },
   "devDependencies": {
     "vitest": "5.1.2"
