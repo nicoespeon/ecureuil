@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Renovate has no major tag: pin the full version, Renovate bumps it.
-      - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+      - uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
         with:
           # Classic PAT with `public_repo` and `workflow` scopes (see docs/research/ci-cd.md).
           token: ${{ secrets.RENOVATE_TOKEN }}
