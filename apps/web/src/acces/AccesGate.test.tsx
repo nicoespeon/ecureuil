@@ -1,13 +1,15 @@
 import type { Actor } from "@ecureuil/wire";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { lienSecret, rememberLienSecret } from "../journal/device";
 import { AccesGate } from "./AccesGate";
 import { accesStore } from "./acces";
 import { API_URL, fakeLienApi } from "./fakeLienApi";
 
 const secrets = { proprietaire: "secret-du-proprietaire", invite: "secret-de-l-invite" };
+
+afterEach(() => history.replaceState(null, "", "/"));
 
 describe("l'accès au foyer", () => {
   it("sans serveur, l'appareil entre seul, en propriétaire", () => {
@@ -90,6 +92,20 @@ describe("l'accès au foyer", () => {
 
     expect(lienSecret()).toBe("nouveau-secret");
     expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("un lien collé remplace l'ancien resté dans l'adresse", async () => {
+    vi.stubGlobal("fetch", fakeLienApi(secrets));
+    history.replaceState(null, "", "/#ancien-secret");
+    const { user } = renderGate({ secret: lienSecret() });
+
+    await user.type(
+      await screen.findByRole("textbox", { name: "Lien d'accès" }),
+      "https://ecureuil.test/#nouveau-secret",
+    );
+    await user.click(screen.getByRole("button", { name: "Utiliser ce lien" }));
+
+    expect(lienSecret()).toBe("nouveau-secret");
   });
 });
 

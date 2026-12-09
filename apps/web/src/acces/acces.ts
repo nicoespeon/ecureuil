@@ -65,7 +65,10 @@ export function accesStore({
     },
     verify,
     openLien: (pasted: string) => {
-      rememberLienSecret(secretOfLien(pasted));
+      const secret = secretOfLien(pasted);
+      rememberLienSecret(secret);
+      // The launch reads the address first: an older lien left there would win.
+      history.replaceState(history.state, "", `#${secret}`);
       reload();
     },
     /** The full lien to hand to the invite, built on this app's own address. */
