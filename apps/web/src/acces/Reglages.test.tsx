@@ -29,13 +29,6 @@ describe("les réglages", () => {
       "Mac de Mariane",
     );
   });
-
-  it("sans lien, disent que l'appareil est seul et proposent de coller le lien", () => {
-    renderReglages(null);
-
-    expect(screen.getByText(/sans synchronisation/)).toBeVisible();
-    expect(screen.getByRole("textbox", { name: "Lien d'accès" })).toBeVisible();
-  });
 });
 
 describe("un nouveau lien pour Mariane", () => {

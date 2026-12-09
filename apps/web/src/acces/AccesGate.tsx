@@ -14,8 +14,18 @@ export function AccesGate({
 }) {
   const state = useSyncExternalStore(acces.subscribe, acces.get);
 
-  if (state._tag === "SansLien") return children("proprietaire");
+  if (state._tag === "Seul") return children("proprietaire");
   if (state._tag === "Connecte") return children(state.role);
+  if (state._tag === "SansLien") {
+    return (
+      <Accueil title="Écureuil">
+        <p className="text-lg text-neutral-700">
+          Ouvrez votre lien d'accès sur cet appareil, ou collez-le ici.
+        </p>
+        <CollerLeLien openLien={acces.openLien} />
+      </Accueil>
+    );
+  }
   if (state._tag === "Invalide") {
     return (
       <Accueil title="Ce lien ne marche plus">

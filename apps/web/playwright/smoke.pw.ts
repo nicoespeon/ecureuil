@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { LienResponse } from "@ecureuil/wire";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, lienSecrets, test } from "./test";
 
 test("en Courses, cocher un article le met au panier, terminer les courses vide le panier", async ({
   page,
@@ -267,12 +267,7 @@ test.describe("accessibilité", () => {
   }
 
   test("la vue de l'invité respecte WCAG 2.2 AA", async ({ page }) => {
-    const inviteLien: LienResponse = { role: "invite", invite: null };
-    await page.route("**/lien", (route) => route.fulfill({ json: inviteLien }));
-    await page.route("**/journal**", (route) => route.abort());
-    await page.goto("/");
-    await page.evaluate(() => localStorage.setItem("ecureuil.lien", "secret-smoke-invite"));
-    await page.reload();
+    await page.goto(`/#${lienSecrets.invite}`);
     await page.getByRole("textbox", { name: "Nom" }).fill("Café");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("region", { name: "Mes demandes" })).toContainText("Café");

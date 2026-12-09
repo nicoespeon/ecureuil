@@ -8,13 +8,13 @@ const DEVICE_NAME_KEY = "ecureuil.deviceName";
 
 /**
  * The secret of the lien opened on this device. It arrives in the URL fragment (ADR 3), which
- * never reaches a server, then stays on the device and leaves the address bar.
+ * never reaches a server. It stays in the address too: Safari wipes the storage of a site left
+ * unvisited, and the tab or bookmark must still open the foyer.
  */
 export function lienSecret() {
   const fromLien = location.hash.slice(1);
   if (fromLien === "") return readStored(SECRET_KEY);
   rememberLienSecret(fromLien);
-  history.replaceState(history.state, "", `${location.pathname}${location.search}`);
   return fromLien;
 }
 

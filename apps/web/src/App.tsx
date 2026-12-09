@@ -1,10 +1,9 @@
 import { Tabs } from "@base-ui/react/tabs";
 import { pendingDemandes } from "@ecureuil/domain";
 import type { Actor } from "@ecureuil/wire";
-import { type ReactNode, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Accueil } from "./acces/Accueil";
 import type { AccesStore } from "./acces/acces";
-import { CollerLeLien } from "./acces/CollerLeLien";
 import { AjoutRapide } from "./ajout/AjoutRapide";
 import { ConfigurationButton } from "./ConfigurationButton";
 import { ConfigurationView } from "./config/ConfigurationView";
@@ -55,7 +54,6 @@ function Screens({ journal, role, acces }: AppProps) {
   if (!magasinActif || !liste)
     return (
       <SansMagasin
-        acces={acces}
         focusTitle={screen === "configuration"}
         create={
           role === "proprietaire"
@@ -267,26 +265,18 @@ function BottomBar({ children }: { children: ReactNode }) {
 
 /** A new device, or one whose first sync has not brought a magasin yet. */
 function SansMagasin({
-  acces,
   focusTitle,
   create,
 }: {
-  acces: AccesStore;
   /** Coming from the configuration, where the last magasin was just removed. */
   focusTitle: boolean;
   /** Only the proprietaire configures the foyer. */
   create: ((name: string) => void) | undefined;
 }) {
-  const state = useSyncExternalStore(acces.subscribe, acces.get);
-
   return (
     <Accueil title="Écureuil" focusTitle={focusTitle}>
       <p className="text-lg">Cet appareil n'a encore aucun magasin.</p>
-      <p className="text-lg text-neutral-700">
-        Ouvrez votre lien d'accès sur cet appareil, ou collez-le ici : votre liste arrive avec la
-        synchronisation.
-      </p>
-      {state._tag === "SansLien" && <CollerLeLien openLien={acces.openLien} />}
+      <p className="text-lg text-neutral-700">Votre liste arrive avec la synchronisation.</p>
       {create && (
         <NouveauMagasin
           create={create}

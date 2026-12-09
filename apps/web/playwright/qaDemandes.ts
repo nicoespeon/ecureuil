@@ -1,15 +1,13 @@
-import type { Actor, LienResponse } from "@ecureuil/wire";
-import { expect, type Page } from "@playwright/test";
+import type { Actor } from "@ecureuil/wire";
+import type { Page } from "@playwright/test";
 import { pause } from "./qaCapture";
+import { expect, lienSecrets } from "./test";
 
 /**
  * The invite asks for two things, the proprietaire accepts one and refuses the other, then the
  * invite withdraws the last one waiting.
  */
 export async function walkDemandes(page: Page, capture: (name: string) => Promise<unknown>) {
-  const inviteLien: LienResponse = { role: "invite", invite: null };
-  await page.route("**/lien", (route) => route.fulfill({ json: inviteLien }));
-  await page.route("**/journal**", (route) => route.abort());
   await page.goto("/");
   await enterAs(page, "invite");
   for (const name of ["Café", "Thé"]) {
@@ -44,17 +42,8 @@ export async function walkDemandes(page: Page, capture: (name: string) => Promis
   await capture("invite-retrait");
 }
 
-/**
- * Without a lien the device is the proprietaire's. With one, the role comes from `GET /lien`,
- * answered by `walkDemandes`; the journal routes fail, as offline.
- */
+/** Opens the lien of `role`: only the fragment changes, so the reload is what starts the app with it. */
 async function enterAs(page: Page, role: Actor) {
-  await page.evaluate(
-    (lien) =>
-      lien === null
-        ? localStorage.removeItem("ecureuil.lien")
-        : localStorage.setItem("ecureuil.lien", lien),
-    role === "invite" ? "secret-qa-invite" : null,
-  );
+  await page.goto(`/#${lienSecrets[role]}`);
   await page.reload();
 }

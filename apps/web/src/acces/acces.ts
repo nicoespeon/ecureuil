@@ -5,7 +5,9 @@ import { fetchLien, fetchNewInviteSecret } from "./lienApi";
 
 /** Where this device stands with the foyer: whether it may write, and as whom. */
 export type Acces = Data.TaggedEnum<{
-  /** No API or no lien: the device works alone, as the proprietaire. */
+  /** A build without API (dev): the device works alone, as the proprietaire. */
+  Seul: Record<never, never>;
+  /** No lien on this device: nothing opens until one is given. */
   SansLien: Record<never, never>;
   /** A lien whose role is not known yet: nothing can be written until it is. */
   Verification: Record<never, never>;
@@ -38,7 +40,7 @@ export function accesStore({
   reload: () => void;
 }) {
   const connexion = apiUrl && secret !== null ? { apiUrl, secret } : undefined;
-  let state: Acces = initialAcces(connexion !== undefined);
+  let state: Acces = initialAcces({ apiUrl, secret });
   const listeners = new Set<() => void>();
   const set = (next: Acces) => {
     state = next;
@@ -63,7 +65,10 @@ export function accesStore({
     },
     verify,
     openLien: (pasted: string) => {
-      rememberLienSecret(secretOfLien(pasted));
+      const secret = secretOfLien(pasted);
+      rememberLienSecret(secret);
+      // The launch reads the address first: an older lien left there would win.
+      history.replaceState(history.state, "", `#${secret}`);
       reload();
     },
     /** The full lien to hand to the invite, built on this app's own address. */
@@ -89,8 +94,9 @@ async function checkedAcces(connexion: { apiUrl: string; secret: string }) {
   }
 }
 
-function initialAcces(hasLien: boolean) {
-  if (!hasLien) return Acces.SansLien();
+function initialAcces({ apiUrl, secret }: { apiUrl: string | undefined; secret: string | null }) {
+  if (!apiUrl) return Acces.Seul();
+  if (secret === null) return Acces.SansLien();
   const role = storedRole();
   return role === null ? Acces.Verification() : Acces.Connecte({ role, invite: undefined });
 }

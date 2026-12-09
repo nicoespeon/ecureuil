@@ -3,7 +3,6 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { deviceName, rememberDeviceName } from "../journal/device";
 import { buttonClassName, inputClassName } from "./Accueil";
 import type { AccesStore } from "./acces";
-import { CollerLeLien } from "./CollerLeLien";
 import { NouveauLienMariane } from "./NouveauLienMariane";
 
 /** This device: its name, its role, and for the proprietaire, Mariane's lien. */
@@ -19,14 +18,6 @@ export function Reglages({ acces }: { acces: AccesStore }) {
         <h3 id={accesId} className="text-xl font-black">
           Accès
         </h3>
-        {state._tag === "SansLien" && (
-          <>
-            <p className="text-neutral-700">
-              Cet appareil n'a pas de lien : il fonctionne seul, sans synchronisation.
-            </p>
-            <CollerLeLien openLien={acces.openLien} />
-          </>
-        )}
         {state._tag === "Connecte" && (
           <dl className="flex gap-2">
             <dt className="text-neutral-700">Rôle</dt>
