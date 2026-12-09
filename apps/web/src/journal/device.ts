@@ -44,7 +44,7 @@ function inAYear() {
 function readLienCookie() {
   const prefix = `${SECRET_KEY}=`;
   const cookie = document.cookie.split("; ").find((pair) => pair.startsWith(prefix));
-  return cookie === undefined ? null : decodeURIComponent(cookie.slice(prefix.length));
+  return cookie === undefined ? null : cookie.slice(prefix.length);
 }
 
 const isActor = Schema.is(Actor);

@@ -41,6 +41,12 @@ describe("l'appareil", () => {
     expect(lienSecret()).toBe("secret-du-lien");
   });
 
+  it("relit tel quel un secret collé qui contient un %", async () => {
+    await cookieStore.set("ecureuil.lien", "secret%zz");
+
+    expect(lienSecret()).toBe("secret%zz");
+  });
+
   it("n'a pas de secret tant qu'aucun lien n'a été ouvert", () => {
     expect(lienSecret()).toBeNull();
   });
