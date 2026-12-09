@@ -20,7 +20,7 @@ export function useHistoryScreen() {
   return {
     screen,
     openConfiguration: () => {
-      // Without a URL the address stays as is: the lien's secret already left it.
+      // An empty URL keeps the address, the lien's secret included.
       history.pushState(null, "");
       setScreen("configuration");
     },

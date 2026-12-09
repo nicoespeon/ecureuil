@@ -1,7 +1,8 @@
 import { rm } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { outDir, pause, saveVideo, screenshot } from "./qaCapture";
 import { walkDemandes } from "./qaDemandes";
+import { expect, test } from "./test";
 
 const narrowPhone = { width: 375, height: 812 };
 const desktop = { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false };
@@ -47,7 +48,17 @@ test.describe("captures", () => {
     await screenshot(page, "terminer-maxi", { fullPage: false });
   });
 
-  test("réglages d'un appareil sans lien", async ({ page }) => {
+  test.describe("sans lien", () => {
+    test.use({ lien: null });
+
+    test("l'app demande le lien", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.getByRole("textbox", { name: "Lien d'accès" })).toBeVisible();
+      await screenshot(page, "sans-lien");
+    });
+  });
+
+  test("réglages du propriétaire", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Configuration" }).click();
     await page.getByRole("tab", { name: "Réglages" }).click();

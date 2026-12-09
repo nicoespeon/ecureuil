@@ -409,17 +409,11 @@ describe("terminer les courses", () => {
 });
 
 describe("un appareil sans magasin", () => {
-  it("affiche Écureuil et explique comment synchroniser la liste du foyer", () => {
+  it("affiche Écureuil et dit que la liste arrive avec la synchronisation", () => {
     renderApp({ journal: inMemoryJournal([]) });
 
     expect(screen.getByRole("heading", { level: 1, name: "Écureuil" })).toBeVisible();
-    expect(screen.getByText(/lien d'accès/)).toBeVisible();
-  });
-
-  it("sans lien, propose de coller le lien d'accès", () => {
-    renderApp({ journal: inMemoryJournal([]) });
-
-    expect(screen.getByRole("textbox", { name: "Lien d'accès" })).toBeVisible();
+    expect(screen.getByText(/synchronisation/)).toBeVisible();
   });
 
   it("montre la liste dès que la synchronisation apporte un magasin", () => {

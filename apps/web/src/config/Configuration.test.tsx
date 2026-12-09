@@ -16,15 +16,14 @@ describe("la navigation vers la configuration", () => {
     expect(screen.getByRole("button", { name: "Lait" })).toBeVisible();
   });
 
-  it("ouvrir la configuration ajoute une entrée à l'historique, sans changer l'adresse", async () => {
+  it("ouvrir la configuration ajoute une entrée à l'historique, sans changer l'adresse ni perdre le lien", async () => {
     const { user } = renderApp();
-    history.replaceState(LISTE_ENTRY, "");
-    const address = location.href;
+    history.replaceState(LISTE_ENTRY, "", "/#secret-du-lien");
 
     await user.click(screen.getByRole("button", { name: "Configuration" }));
 
     expect(history.state).not.toBe(LISTE_ENTRY);
-    expect(location.href).toBe(address);
+    expect(location.href).toBe(`${location.origin}/#secret-du-lien`);
   });
 
   it("le retour du navigateur ramène de la configuration à la liste, le focus sur l'engrenage", async () => {

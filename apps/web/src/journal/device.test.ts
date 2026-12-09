@@ -12,7 +12,7 @@ import {
 afterEach(() => history.replaceState(null, "", "/"));
 
 describe("l'appareil", () => {
-  it("retient le secret du lien ouvert et le retire de l'adresse", () => {
+  it("retient le secret du lien ouvert et le laisse dans l'adresse", () => {
     history.replaceState(null, "", "/?magasin=costco#secret-du-lien");
 
     const opened = lienSecret();
@@ -20,7 +20,7 @@ describe("l'appareil", () => {
 
     expect(opened).toBe("secret-du-lien");
     expect(afterReload).toBe("secret-du-lien");
-    expect(location.href).toBe(`${location.origin}/?magasin=costco`);
+    expect(location.href).toBe(`${location.origin}/?magasin=costco#secret-du-lien`);
   });
 
   it("n'a pas de secret tant qu'aucun lien n'a été ouvert", () => {

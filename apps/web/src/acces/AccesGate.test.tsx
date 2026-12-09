@@ -10,10 +10,17 @@ import { API_URL, fakeLienApi } from "./fakeLienApi";
 const secrets = { proprietaire: "secret-du-proprietaire", invite: "secret-de-l-invite" };
 
 describe("l'accès au foyer", () => {
-  it("un appareil sans lien entre seul, en propriétaire", () => {
-    renderGate({ apiUrl: API_URL, secret: null });
+  it("sans serveur, l'appareil entre seul, en propriétaire", () => {
+    renderGate({ withApi: false, secret: null });
 
     expect(screen.getByText("Entré en proprietaire")).toBeVisible();
+  });
+
+  it("sans lien, n'ouvre pas l'app et demande le lien", () => {
+    renderGate({ secret: null });
+
+    expect(screen.getByRole("textbox", { name: "Lien d'accès" })).toBeVisible();
+    expect(screen.queryByText(/Entré en/)).toBeNull();
   });
 
   it("entre avec le rôle que l'API donne au lien", async () => {
@@ -88,15 +95,15 @@ describe("l'accès au foyer", () => {
 
 function renderGate(
   {
-    apiUrl = API_URL,
+    withApi = true,
     secret,
     reload = () => {},
-  }: { apiUrl?: string; secret: string | null; reload?: () => void },
+  }: { withApi?: boolean; secret: string | null; reload?: () => void },
   fetch?: ReturnType<typeof fakeLienApi>,
 ) {
   if (fetch) vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
-  const acces = accesStore({ apiUrl, secret, reload });
+  const acces = accesStore({ apiUrl: withApi ? API_URL : undefined, secret, reload });
   const { unmount } = render(
     <AccesGate acces={acces}>{(role: Actor) => <p>Entré en {role}</p>}</AccesGate>,
   );
