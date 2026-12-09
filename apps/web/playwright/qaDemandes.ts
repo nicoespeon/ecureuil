@@ -42,6 +42,20 @@ export async function walkDemandes(page: Page, capture: (name: string) => Promis
   await capture("invite-retrait");
 }
 
+/** The guide Safari on iPhone shows the invite, until the app runs from the home screen. */
+export async function captureInstaller(
+  page: Page,
+  capture: (page: Page, name: string) => Promise<unknown>,
+) {
+  // Safari on iOS has it, false outside the app opened from the home screen.
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: false }));
+  await page.goto("/");
+  await expect(
+    page.getByRole("region", { name: "Mettre Écureuil sur l'écran d'accueil" }),
+  ).toBeVisible();
+  await capture(page, "installer-iphone");
+}
+
 /** Opens the lien of `role`: only the fragment changes, so the reload is what starts the app with it. */
 async function enterAs(page: Page, role: Actor) {
   await page.goto(`/#${lienSecrets[role]}`);

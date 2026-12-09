@@ -4,7 +4,7 @@ Date : 2026-11-04
 
 ## Statut
 
-Accepté
+Accepté. Nuancé par l'[ADR 7](0007-secret-du-lien-aussi-dans-un-cookie.md) sur le secret envoyé à Cloudflare Pages.
 
 ## Contexte
 

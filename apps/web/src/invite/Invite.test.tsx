@@ -1,7 +1,7 @@
 import { seed } from "@ecureuil/domain";
 import type { Actor } from "@ecureuil/wire";
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp, shownMessages } from "../config/renderApp";
 import { appendEvent, type EventType, type PayloadOf } from "../journal/appendEvent";
 import { inMemoryJournal } from "../journal/journal";
@@ -217,4 +217,56 @@ function demandeNames() {
 
 function section(name: string) {
   return within(screen.getByRole("region", { name }));
+}
+
+describe("mettre l'app sur l'écran d'accueil de l'iPhone", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "standalone");
+    vi.restoreAllMocks();
+  });
+
+  it("dans un onglet Safari, explique comment faire", () => {
+    onIPhone({ installed: false });
+
+    renderApp({ role: "invite" });
+
+    expect(
+      screen.getByRole("region", { name: "Mettre Écureuil sur l'écran d'accueil" }),
+    ).toBeVisible();
+  });
+
+  it("ne s'affiche plus une fois l'app installée", () => {
+    onIPhone({ installed: true });
+
+    renderApp({ role: "invite" });
+
+    expect(
+      screen.queryByRole("region", { name: "Mettre Écureuil sur l'écran d'accueil" }),
+    ).toBeNull();
+  });
+
+  it("« Plus tard » le range", async () => {
+    onIPhone({ installed: false });
+    const { user } = renderApp({ role: "invite" });
+
+    await user.click(screen.getByRole("button", { name: "Plus tard" }));
+
+    expect(
+      screen.queryByRole("region", { name: "Mettre Écureuil sur l'écran d'accueil" }),
+    ).toBeNull();
+  });
+
+  it("ne s'affiche pas hors de l'iPhone", () => {
+    renderApp({ role: "invite" });
+
+    expect(
+      screen.queryByRole("region", { name: "Mettre Écureuil sur l'écran d'accueil" }),
+    ).toBeNull();
+  });
+});
+
+/** Safari on iOS exposes `navigator.standalone`, true in the app opened from the home screen. */
+function onIPhone({ installed }: { installed: boolean }) {
+  Object.defineProperty(navigator, "standalone", { value: installed, configurable: true });
+  vi.spyOn(navigator, "maxTouchPoints", "get").mockReturnValue(5);
 }

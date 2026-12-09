@@ -23,6 +23,30 @@ describe("l'appareil", () => {
     expect(location.href).toBe(`${location.origin}/?magasin=costco#secret-du-lien`);
   });
 
+  it("retient aussi le secret dans un cookie, qu'iOS copie dans l'app installée", async () => {
+    history.replaceState(null, "", "/#secret-du-lien");
+
+    lienSecret();
+
+    expect(await cookieStore.get("ecureuil.lien")).toMatchObject({ value: "secret-du-lien" });
+  });
+
+  it("l'app installée retrouve le secret dans le cookie copié, puis le garde sans lui", async () => {
+    await cookieStore.set("ecureuil.lien", "secret-du-lien");
+
+    const fromCookie = lienSecret();
+    await cookieStore.delete("ecureuil.lien");
+
+    expect(fromCookie).toBe("secret-du-lien");
+    expect(lienSecret()).toBe("secret-du-lien");
+  });
+
+  it("relit tel quel un secret collé qui contient un %", async () => {
+    await cookieStore.set("ecureuil.lien", "secret%zz");
+
+    expect(lienSecret()).toBe("secret%zz");
+  });
+
   it("n'a pas de secret tant qu'aucun lien n'a été ouvert", () => {
     expect(lienSecret()).toBeNull();
   });
