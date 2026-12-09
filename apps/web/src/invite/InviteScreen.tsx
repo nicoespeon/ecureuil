@@ -5,6 +5,7 @@ import { TrashIcon } from "../liste/ArticleRow";
 import { Ecureuil } from "../liste/Ecureuil";
 import { useFocusNextDemande } from "../liste/useFocusNextDemande";
 import { useMessage } from "../message/Message";
+import { InstallerApp } from "./InstallerApp";
 
 /**
  * What the invite sees: a field to ask, and what still waits. No magasin and no list, so
@@ -21,6 +22,7 @@ export function InviteScreen({ foyer }: { foyer: FoyerWithListe }) {
         <h1 className="text-2xl font-black">Écureuil</h1>
       </header>
       <main className="pb-8">
+        <InstallerApp />
         <AjouterDemande
           inputRef={inputRef}
           askFor={(name) => {
