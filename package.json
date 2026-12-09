@@ -1,7 +1,7 @@
 {
   "name": "ecureuil",
   "private": true,
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "prepare": "lefthook install",
     "build": "turbo run build",
@@ -18,7 +18,7 @@
     "jscpd": "5.4.3",
     "lefthook": "2.3.1",
     "qrcode": "1.5.4",
-    "turbo": "2.11.13",
+    "turbo": "2.11.14",
     "typescript": "7.0.2"
   }
 }
