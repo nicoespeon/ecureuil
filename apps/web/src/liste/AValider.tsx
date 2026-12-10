@@ -69,7 +69,8 @@ export function AValider({
         ))}
       </ul>
       <AccepterComme
-        demande={choosingFor}
+        // Settled or withdrawn on another device meanwhile: nothing left to accept.
+        demande={demandes.find((demande) => demande.id === choosingFor?.id) ?? null}
         catalogue={catalogue}
         close={() => setChoosingFor(null)}
         choose={acceptAs}

@@ -32,6 +32,9 @@ export function AccepterComme({
       onOpenChange={(open) => {
         if (!open) close();
       }}
+      onOpenChangeComplete={(open) => {
+        if (open) chosen.current = false;
+      }}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-30 bg-neutral-950/40" />

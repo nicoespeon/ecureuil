@@ -157,6 +157,16 @@ describe("accepter comme…", () => {
     expect(section("À valider (1)").getByRole("listitem")).toHaveTextContent(/^Chocolat chaud/);
   });
 
+  it("après un choix, fermer le panneau d'une autre demande rend le focus à cette demande", async () => {
+    const { user } = renderApp({ journal: withDemande("Café") });
+    await chooseFor(user, "Chocolat chaud", "lait", /^Lait/);
+    await user.click(screen.getByRole("button", { name: "Accepter Café comme…" }));
+
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+
+    expect(screen.getByRole("button", { name: "Accepter Café comme…" })).toHaveFocus();
+  });
+
   it("donne le focus à la demande suivante après le choix", async () => {
     const { user } = renderApp({ journal: withDemande("Café") });
 
