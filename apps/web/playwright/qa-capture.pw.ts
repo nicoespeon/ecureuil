@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { outDir, pause, saveVideo, screenshot } from "./qaCapture";
-import { captureInstaller, walkDemandes } from "./qaDemandes";
+import { captureInstaller, walkAccepterComme, walkDemandes } from "./qaDemandes";
 import { expect, test } from "./test";
 
 const narrowPhone = { width: 375, height: 812 };
@@ -387,6 +387,9 @@ test.describe("captures des demandes à 375 px", () => {
   test("invité, puis « À valider », puis le verdict vu par l'invité", async ({ page }) => {
     await walkDemandes(page, (name) => screenshot(page, name));
   });
+
+  test("une demande longue, acceptée comme un nouvel article", ({ page }) =>
+    walkAccepterComme(page, (name) => screenshot(page, name)));
 });
 
 test.describe("l'invitée sur iPhone, dans un onglet Safari", () => {
