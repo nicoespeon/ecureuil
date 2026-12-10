@@ -66,15 +66,19 @@ export function useFoyer(journal: Journal, actor: Actor) {
     finishSortie: () => append("SortieFinished", {}),
     askFor: (name: string) => append("DemandeCreated", { demandeId: crypto.randomUUID(), name }),
     /**
-     * Lists the catalogue article of the same name, or a new one, "Non classé" everywhere. The new
-     * article takes the demande's id: two devices accepting before a sync create the same article once.
+     * Lists the catalogue article named `name`, or a new one, "Non classé" everywhere. The new
+     * article takes the demande's id: two devices accepting before a sync create the same article
+     * once. Returns the article's id.
      */
-    acceptDemande: (demande: Demande) => {
-      const existing = articleNamed(state, demande.name);
+    acceptDemande: (demande: Demande, name = demande.name) => {
+      const existing = articleNamed(state, name);
       const articleId = existing?.id ?? demande.id;
-      if (!existing) append("ArticleCreated", { articleId, name: demande.name });
+      if (!existing) append("ArticleCreated", { articleId, name });
       append("DemandeAccepted", { demandeId: demande.id, articleId });
+      return articleId;
     },
+    acceptDemandeAs: (demande: Demande, articleId: string) =>
+      append("DemandeAccepted", { demandeId: demande.id, articleId }),
     refuseDemande: (demande: Demande) => append("DemandeRefused", { demandeId: demande.id }),
     withdrawDemande: (demande: Demande) => append("DemandeWithdrawn", { demandeId: demande.id }),
   };
