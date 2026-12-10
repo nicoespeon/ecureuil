@@ -84,6 +84,114 @@ describe("la section « À valider »", () => {
   });
 });
 
+describe("accepter comme…", () => {
+  it("toucher la demande ouvre le panneau, la recherche préremplie avec son nom", async () => {
+    const { user } = renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Accepter Chocolat chaud comme…" }));
+
+    const panel = screen.getByRole("dialog", { name: "Accepter « Chocolat chaud » comme…" });
+    expect(within(panel).getByRole("searchbox")).toHaveValue("Chocolat chaud");
+  });
+
+  it("choisir Lait, déjà sur la liste, accepte la demande avec Lait", async () => {
+    const { user, journal } = renderApp();
+
+    await chooseFor(user, "Chocolat chaud", "lait", /^Lait/);
+
+    expect(journal.all().at(-1)).toMatchObject({
+      type: "DemandeAccepted",
+      payload: { demandeId: "demande-chocolat-chaud", articleId: "article-lait" },
+    });
+    expect(shownMessages()).toEqual(["Déjà sur la liste : Lait"]);
+    expect(screen.queryByRole("region", { name: /À valider/ })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("choisir Riz, hors de la liste, le met sur la liste", async () => {
+    const { user } = renderApp();
+
+    await chooseFor(user, "Chocolat chaud", "riz", /^Riz/);
+
+    expect(shownMessages()).toEqual(["Sur la liste : Riz"]);
+    expect(screen.getByRole("button", { name: "Retirer Riz de la liste" })).toBeVisible();
+  });
+
+  it("créer « Fruits » accepte la demande avec le nouvel article et ouvre sa fiche", async () => {
+    const { user, journal } = renderApp();
+
+    await chooseFor(user, "Chocolat chaud", "Fruits", "Créer « Fruits »");
+
+    const accepted = journal.all().at(-1);
+    expect(accepted).toMatchObject({ type: "DemandeAccepted" });
+    expect(journal.all()).toContainEqual(
+      expect.objectContaining({
+        type: "ArticleCreated",
+        payload: expect.objectContaining({ name: "Fruits" }),
+      }),
+    );
+    expect(screen.getByRole("dialog", { name: "Fruits" })).toBeVisible();
+  });
+
+  it("montre les articles fréquents quand la recherche est vide", async () => {
+    const { user } = renderApp({ journal: withLaitBought() });
+    await user.click(screen.getByRole("button", { name: "Accepter Chocolat chaud comme…" }));
+
+    await user.clear(screen.getByRole("searchbox"));
+
+    expect(
+      within(screen.getByRole("region", { name: "Fréquents" })).getByRole("button", {
+        name: "Lait",
+      }),
+    ).toBeVisible();
+  });
+
+  it("fermer laisse la demande en attente", async () => {
+    const { user, journal } = renderApp();
+    const written = journal.all().length;
+    await user.click(screen.getByRole("button", { name: "Accepter Chocolat chaud comme…" }));
+
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+
+    expect(journal.all()).toHaveLength(written);
+    expect(section("À valider (1)").getByRole("listitem")).toHaveTextContent(/^Chocolat chaud/);
+  });
+
+  it("donne le focus à la demande suivante après le choix", async () => {
+    const { user } = renderApp({ journal: withDemande("Café") });
+
+    await chooseFor(user, "Chocolat chaud", "lait", /^Lait/);
+
+    expect(screen.getByRole("button", { name: "Accepter Café" })).toHaveFocus();
+  });
+});
+
+/** The seed after a sortie at Costco that bought the Lait: it is now a frequent article. */
+function withLaitBought() {
+  const journal = inMemoryJournal(seed);
+  const bought = { actor: "proprietaire", magasin: "magasin-costco" } as const;
+  appendEvent(journal, {
+    ...bought,
+    type: "ArticleChecked",
+    payload: { articleId: "article-lait" },
+  });
+  appendEvent(journal, { ...bought, type: "SortieFinished", payload: {} });
+  return journal;
+}
+
+/** Opens « Accepter comme… » on the demande, types `search`, then taps the row named `choice`. */
+async function chooseFor(
+  user: ReturnType<typeof renderApp>["user"],
+  demande: string,
+  search: string,
+  choice: string | RegExp,
+) {
+  await user.click(screen.getByRole("button", { name: `Accepter ${demande} comme…` }));
+  await user.clear(screen.getByRole("searchbox"));
+  await user.type(screen.getByRole("searchbox"), search);
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: choice }));
+}
+
 async function acceptChocolatChaudOn(device: Journal) {
   const { user } = renderApp({ journal: device });
   await user.click(screen.getByRole("button", { name: "Accepter Chocolat chaud" }));

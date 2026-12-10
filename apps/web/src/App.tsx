@@ -212,9 +212,12 @@ function MagasinPanel({
         />
         <AValider
           demandes={pendingDemandes(foyer.state)}
+          catalogue={{ state: foyer.state, magasin }}
           actions={{
             acceptDemande: foyer.acceptDemande,
+            acceptDemandeAs: foyer.acceptDemandeAs,
             refuseDemande: foyer.refuseDemande,
+            openFiche,
           }}
           focusAfterLast={panelRef}
         />
