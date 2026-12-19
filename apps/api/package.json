@@ -17,12 +17,12 @@
     "hono": "5.0.3"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.11.3",
+    "@cloudflare/vitest-plugin": "1.12.0",
     "@cloudflare/workers-types": "5.20261214.1",
     "@ecureuil/domain": "workspace:*",
     "@types/node": "26.6.12",
     "tsx": "4.23.16",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.174.0"
   }
 }

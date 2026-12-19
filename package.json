@@ -18,7 +18,7 @@
     "jscpd": "5.4.3",
     "lefthook": "2.3.3",
     "qrcode": "1.5.4",
-    "turbo": "2.11.14",
+    "turbo": "2.11.16",
     "typescript": "7.0.2"
   }
 }
