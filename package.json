@@ -15,10 +15,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "jscpd": "5.4.3",
+    "jscpd": "5.4.4",
     "lefthook": "2.3.3",
     "qrcode": "1.5.4",
     "turbo": "2.11.17",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
