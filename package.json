@@ -14,7 +14,7 @@
     "qa:qr": "node scripts/qr.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "jscpd": "5.4.4",
     "lefthook": "2.3.3",
     "qrcode": "1.5.4",
