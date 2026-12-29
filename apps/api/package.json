@@ -14,7 +14,7 @@
   "dependencies": {
     "@ecureuil/wire": "workspace:*",
     "effect": "4.2.2",
-    "hono": "5.0.5"
+    "hono": "5.0.6"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",
