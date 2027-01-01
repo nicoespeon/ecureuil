@@ -33,12 +33,14 @@ describe("les réglages", () => {
 
 describe("un nouveau lien pour Mariane", () => {
   it("dit quand son lien actuel a été créé", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 7) });
     renderReglages(secrets.proprietaire, fakeLienApi(secrets, new Date(2026, 10, 5).getTime()));
 
     expect(await screen.findByText("Un lien existe pour Mariane, créé le 5 nov.")).toBeVisible();
   });
 
   it("donne l'année d'un lien créé une autre année", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 7) });
     renderReglages(secrets.proprietaire, fakeLienApi(secrets, new Date(2025, 10, 5).getTime()));
 
     expect(
