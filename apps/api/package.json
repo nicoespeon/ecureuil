@@ -13,12 +13,12 @@
   },
   "dependencies": {
     "@ecureuil/wire": "workspace:*",
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "hono": "5.0.6"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",
-    "@cloudflare/workers-types": "5.20261225.1",
+    "@cloudflare/workers-types": "5.20261227.1",
     "@ecureuil/domain": "workspace:*",
     "@types/node": "26.6.12",
     "tsx": "4.23.18",
